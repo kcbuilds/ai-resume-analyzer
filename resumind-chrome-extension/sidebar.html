@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resumind Sidebar</title>
+
+    <link rel="stylesheet" href="./sidebar-styles.css">
+
+    <style>
+      iframe {
+  width: 100% !important;
+  height: 100vh !important;
+  border: none !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body {
+        margin: 0;
+        padding: 0;
+        /* Ensure the body of the sidebar is fully visible */
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+    </style>
+   
+  </head>
+  <body>
+    <div id="resumind-app-content" style="width: 100%; height: 100%;">
+      <iframe
+        src="https://cvanalyzerpro.vercel.app/extension"
+        frameborder="0"
+        style="width: 100vh; height: 100%; border: none"
+      >
+      </iframe>
+    </div>
+  </body>
+</html>

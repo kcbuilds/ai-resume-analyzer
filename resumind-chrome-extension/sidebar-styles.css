@@ -1,0 +1,33 @@
+/* sidebar-styles.css - Stabilized for All Websites */
+
+#resumind-sidebar-container {
+  /* Positioning and size */
+  position: fixed !important; 
+  top: 0 !important;
+  right: 0 !important; /* Anchor to the right */
+  
+  /* CRITICAL STABILITY SETTINGS */
+  width: 350px !important; /* The desired small width */
+  height: 100% !important; /* Use 100% for full viewport height */
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important; 
+  
+  /* Visibility and layering */
+  z-index: 2147483647 !important; /* Highest possible z-index */
+  box-shadow: -5px 0 10px rgba(0, 0, 0, 0.4) !important;
+  background-color: #f7f7f7 !important; 
+  
+  /* Initial state: Hidden off-screen (MUST MATCH width) */
+  transform: translateX(350px) !important; 
+  transition: transform 0.3s ease-in-out !important; 
+  visibility: hidden !important; 
+  overflow: hidden !important; 
+}
+
+/* Toggled state: Slide onto the screen */
+#resumind-sidebar-container.open {
+  transform: translateX(0) !important; 
+  visibility: visible !important; 
+}
+
