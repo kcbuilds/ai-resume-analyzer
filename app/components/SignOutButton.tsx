@@ -23,12 +23,12 @@ export default function SignOutButton() {
       {/* Button classes: primary-button p-3 sets the style and padding.
         flex justify-center items-center centers the image inside.
       */}
-      <button className="primary-button p-3 flex justify-center w-fit items-center" type="submit"> 
+      <button className="bg-red-600 rounded-4xl font-semibold hover:bg-red-700 transition p-3 flex justify-center w-fit items-center" type="submit"> 
         {/* CORRECT WAY TO REFERENCE PUBLIC FOLDER ASSETS: Use the absolute path from the root */}
         <img 
           src="../images/exit.png" 
           alt="Sign Out" 
-          className="w-6 h-6 " // Sets the size of the icon (20px x 20px)
+          className="w-7 h-7 " // Sets the size of the icon (20px x 20px)
         />
       </button>
     </form>

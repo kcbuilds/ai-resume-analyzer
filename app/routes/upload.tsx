@@ -102,25 +102,14 @@ const Upload = () => {
         const jobTitle = formData.get('job-title')?.toString().trim();
         const jobDescription = formData.get('job-description')?.toString().trim();
 
-        if (!companyName) {
-            alert('Please enter the company name.');
-            return;
-        }
-        if (!jobTitle) {
-            alert('Please enter the job title.');
-            return;
-        }
-        if (!jobDescription) {
-            alert('Please enter the job description.');
-            return;
-        }
+        
         if (!file) {
-            alert('Please upload your resume as a PDF file.');
+            alert('Please upload your resume.');
             return;
         }
 
         setStatusText('Submitting your resume for analysis...');
-        handleAnalyze({ companyName, jobTitle, jobDescription, file });
+        handleAnalyze( { companyName: companyName || '', jobTitle: jobTitle || '', jobDescription: jobDescription || '', file } );
     }
 
     return (
@@ -134,7 +123,7 @@ const Upload = () => {
                     {isProcessing ? (
                         <>
                             <h2>{statusText}</h2>
-                            <img src="/images/resume-scan.gif" className="w-full" />
+                            <img src="/images/resume-scan.gif" className="w-xl" />
                         </>
                     ) : (
                         <h2>Drop your resume for an ATS score and improvement tips</h2>
@@ -143,20 +132,20 @@ const Upload = () => {
                         <form id="upload-form" onSubmit={handleSubmit} className="flex flex-col gap-4 mt-8">
                             <div className="form-div">
                                 <label htmlFor="company-name">Company Name</label>
-                                <input type="text" name="company-name" className='border-1' placeholder="Company Name" id="company-name" />
+                                <input type="text" name="company-name" className='border-1' placeholder="eg. Google" id="company-name" />
                             </div>
                             <div className="form-div">
                                 <label htmlFor="job-title">Job Title</label>
-                                <input type="text" name="job-title" className='border-1' placeholder="Job Title" id="job-title" />
+                                <input type="text" name="job-title" className='border-1' placeholder="eg. Software Engineer" id="job-title" />
                             </div>
                             <div className="form-div">
                                 <label htmlFor="job-description">Job Description</label>
-                                <textarea rows={5} name="job-description" className='border-1' placeholder="Job Description" id="job-description" />
+                                <textarea rows={5} name="job-description" className='border-1' placeholder="eg. Responsible for performing various duties and tasks as assigned to support department operations." id="job-description" />
                             </div>
 
-                            <div className="form-div">
+                            <div className="form-div ">
                                 <label htmlFor="uploader">Upload Resume</label>
-                                <div className='border-1 flex w-full rounded-xl'>
+                                <div className='border-1 flex w-full rounded-xl bg-white'>
                                     <FileUploader file={file} onFileSelect={handleFileSelect} />
                                 </div>
                             
@@ -166,7 +155,7 @@ const Upload = () => {
                                 <button className="primary-button w-full" type="submit">
                                     Analyze Resume
                                 </button>
-                                <button className="primary-button w-1/6" type="button" onClick={handleClearForm}>
+                                <button className="bg-red-600 text-white px-3 py-4 rounded-4xl font-semibold hover:bg-red-700 transition w-1/6" type="button"  onClick={handleClearForm}>
                                     Clear Form
                                 </button>
                             </div>

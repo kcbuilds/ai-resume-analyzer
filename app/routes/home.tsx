@@ -136,14 +136,14 @@ export default function Home() {
 
         {/* UPLOAD & DELETE ALL BUTTONS (Visible when resumes exist or not) */}
         <div className="flex gap-4 w-full justify-center">
-            <Link to="/upload" className="primary-button w-fit  text-xl font-semibold">
+            <Link to="/upload" className="primary-button w-fit text-xl ">
               Upload Resume
             </Link>
 
             {/* NEW: DELETE ALL BUTTON */}
             {!loadingResumes && resumes.length > 0 && (
                 <button 
-                  className="bg-red-600 text-white px-6 py-3 rounded-4xl font-semibold hover:bg-red-700 transition"
+                  className="bg-red-600 text-white px-6 py-3 rounded-4xl "
                   onClick={handleDeleteAll}
                 >
                   Delete All Resumes

@@ -163,7 +163,7 @@ const extension = () => {
                             <button className="primary-button py-2 text-sm" type="submit">
                                 Analyze Resume
                             </button>
-                            <button className="primary-button  py-2 text-sm " type="button" onClick={handleClearForm}>
+                            <button className="secondary-button  py-2 text-sm " type="button" onClick={handleClearForm}>
                                 Clear
                             </button>
                         </div>

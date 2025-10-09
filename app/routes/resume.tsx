@@ -66,7 +66,7 @@ const Resume = () => {
 
     return (
          <main className="relative w-full min-h-screen bg-no-repeat bg-center bg-cover" 
-      style={{ backgroundImage: "url('/images/bg.svg')" }}>
+      style={{ backgroundImage: "url('/images/bg.jpg')" }}>
             <nav className="resume-nav">
                 <Link to="/" className="back-button">
                     <img src="/icons/back.svg" alt="logo" className="w-2.5 h-2.5" />
