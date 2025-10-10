@@ -146,7 +146,7 @@ const Upload = () => {
     }
 
     return (
-        <main className="relative w-full min-h-screen bg-no-repeat bg-center bg-cover"
+        <main className="relative no-select w-full min-h-screen bg-no-repeat bg-center bg-cover"
             style={{ backgroundImage: "url('/images/bg-main.svg')" }}>
             <Navbar />
 

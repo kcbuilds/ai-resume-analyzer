@@ -97,19 +97,18 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                     </div>
                 </div>
 
-                {/* Download Link */}
+                 {/* Download Link */}
                 <div className="mt-8 text-center">
-                    <a
-                        href="YOUR_DRIVE_LINK_TO_ZIP" // Replace with actual Google Drive link
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        // Adjusted button size for better fit on small screens
-                        className="primary-button inline-flex items-center justify-center text-base font-semibold px-4 py-2 transition"
-                    >
-                        <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
-                        Download Extension (.zip)
-                    </a>
-                </div>
+    <a
+        href="/resumind-chrome-extension.zip" 
+        download="resumind-chrome-extension.zip" // Add the 'download' attribute
+        // Remove target="_blank" and rel="noopener noreferrer"
+        className="primary-button inline-flex items-center justify-center text-base font-semibold px-4 py-2 transition"
+    >
+        <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
+        Download Extension (.zip)
+    </a>
+</div>
                 
                 
             </div>
@@ -182,7 +181,7 @@ export default function Home() {
 
 
     return (
-        <main className="relative w-full min-h-screen bg-no-repeat bg-center bg-cover"
+        <main className="relative no-select w-full min-h-screen bg-no-repeat bg-center bg-cover"
             style={{ backgroundImage: "url('/images/bg-main.svg')" }}>
             <Navbar />
 
