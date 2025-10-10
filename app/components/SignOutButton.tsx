@@ -1,36 +1,39 @@
-import React from "react";
+// SignOutButton.tsx
+
+import React, { useCallback } from "react";
 import { useNavigate } from "react-router";
-import { usePuterStore } from "../lib/puter";
+// 💡 CHANGE: Switched to the ArrowLeftOnRectangleIcon, which is often used 
+// for "Log Out" and ensures better compatibility across Heroicons versions.
+import { usePuterStore } from "~/lib/puter";
 
 export default function SignOutButton() {
   const { auth } = usePuterStore();
   const navigate = useNavigate();
 
-  const handleSignOut = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignOut = useCallback(async () => {
     try {
-      await auth.signOut(); // calls window.puter.auth.signOut()
-      alert("You have been signed out successfully!");
-      navigate("/auth"); // redirect to login page
+      await auth.signOut();
+      navigate("/auth"); 
     } catch (error) {
       console.error("Sign-out failed:", error);
       alert("Sign-out failed. Please try again.");
     }
-  };
+  }, [auth, navigate]);
 
   return (
-    <form onSubmit={handleSignOut}>
-      {/* Button classes: primary-button p-3 sets the style and padding.
-        flex justify-center items-center centers the image inside.
-      */}
-      <button className="bg-red-600 rounded-4xl font-semibold hover:bg-red-700 transition p-3 flex justify-center w-fit items-center" type="submit"> 
-        {/* CORRECT WAY TO REFERENCE PUBLIC FOLDER ASSETS: Use the absolute path from the root */}
-        <img 
-          src="../images/exit.png" 
-          alt="Sign Out" 
-          className="w-7 h-7 " // Sets the size of the icon (20px x 20px)
-        />
-      </button>
-    </form>
+    <button
+      onClick={handleSignOut}
+      aria-label="Sign out"
+      type="button"
+      // Stylings remain the same as the last correction
+      className="secondary-button p-2 sm:p-3 flex items-center justify-center 
+                 text-gray-700 hover:text-white hover:bg-red-500 
+                 transition duration-200 rounded-full"
+    >
+      {/* 💡 REPLACEMENT: Using the new icon component */}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="h-5 w-5 sm:h-6 sm:w-6">
+  <path fill-rule="evenodd" d="M16.5 3.75a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V15a.75.75 0 0 0-1.5 0v3.75a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V5.25a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3V9A.75.75 0 1 0 9 9V5.25a1.5 1.5 0 0 1 1.5-1.5h6ZM5.78 8.47a.75.75 0 0 0-1.06 0l-3 3a.75.75 0 0 0 0 1.06l3 3a.75.75 0 0 0 1.06-1.06l-1.72-1.72H15a.75.75 0 0 0 0-1.5H4.06l1.72-1.72a.75.75 0 0 0 0-1.06Z" clip-rule="evenodd" />
+</svg>
+    </button>
   );
 }

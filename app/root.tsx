@@ -42,6 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
+        <div class="fixed max-w-md md:max-w-2xl"></div>
         <script src="https://js.puter.com/v2/"></script>
         {children}
         <ScrollRestoration />

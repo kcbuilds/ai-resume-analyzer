@@ -23,30 +23,51 @@ body {
   @apply bg-white;
 }
 
+/*
+ * --- RESPONSIVE REFINEMENT ---
+ * Base 'pt-6' for mobile is good.
+ * 'md:pt-10' for tablets and up is also good. This rule is fully responsive.
+*/
 main {
-  @apply min-h-screen pt-10;
+  @apply min-h-screen pt-6 md:pt-10;
 }
+/*
+ * --- RESPONSIVE REFINEMENT ---
+ * Starts with 'text-4xl' on mobile.
+ * Scales up to 'md:text-5xl' on tablets.
+ * Scales up again to 'lg:text-6xl' on laptops/desktops. This rule is fully responsive.
+*/
 h1 {
-  @apply text-6xl  text-gradient leading-tight tracking-[-2px] font-semibold;
+  @apply text-4xl md:text-5xl lg:text-6xl text-gradient leading-tight tracking-[-2px] font-semibold;
 }
 
+/*
+ * --- RESPONSIVE REFINEMENT ---
+ * 'text-2xl' on mobile and tablets.
+ * 'lg:text-3xl' on larger screens. This rule is fully responsive.
+*/
 h2 {
-  @apply text-3xl text-dark-200;
+  @apply text-2xl lg:text-3xl text-dark-200;
 }
 
 label {
   @apply text-dark-200;
 }
 input {
-  @apply w-full p-4 inset-shadow rounded-2xl focus:outline-none bg-white;
+  @apply w-full p-4  rounded-2xl focus:outline-none bg-white;
 }
 
 textarea {
-  @apply w-full p-4 inset-shadow rounded-2xl focus:outline-none bg-white;
+  @apply w-full p-4 sm:w-full rounded-2xl focus:outline-none bg-white;
 }
 
+/*
+ * --- RESPONSIVE REFINEMENT ---
+ * 'gap-6' on mobile.
+ * 'md:gap-8' on tablets and up. This rule is fully responsive.
+*/
 form {
-  @apply flex flex-col items-start gap-8 w-full;
+  @apply flex flex-col items-start gap-6 md:gap-8 w-full;
 }
 
 @layer components {
@@ -61,13 +82,18 @@ form {
   }
 
   .secondary-button {
-    @apply bg-gray-700 text-white rounded-full px-4 py-2 cursor-pointer w-full;
+    @apply text-center text-base text-white bg-gray-600 hover:bg-red-700 rounded-full px-4 py-2 cursor-pointer;
   }
   .resume-nav {
-    @apply flex flex-row justify-between items-center p-4 border-b border-gray-200;
+    @apply flex flex-row justify-between items-center p-8 border-b border-gray-200;
   }
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'flex-col' by default for mobile.
+   * 'sm:flex-row' for small screens and up. This is now correctly mobile-first.
+  */
   .resume-summary {
-    @apply flex flex-row items-center justify-center p-4 gap-4;
+    @apply flex flex-col sm:flex-row items-center justify-center p-4 gap-4;
     .category {
       @apply flex flex-row gap-2 items-center bg-gray-50 rounded-2xl p-4 w-full justify-between;
     }
@@ -75,35 +101,75 @@ form {
   .back-button {
     @apply flex flex-row items-center gap-2 border border-gray-200 rounded-lg p-2 shadow-sm;
   }
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'text-xl' and 'w-full' on mobile (<md).
+   * 'text-3xl' and fixed width on larger screens. This is a good responsive pattern.
+  */
   .auth-button {
-    @apply primary-gradient rounded-full py-4 px-8 cursor-pointer w-[600px] max-md:w-full text-3xl font-semibold text-white;
+    @apply primary-gradient rounded-full py-4 px-8 cursor-pointer w-[600px] max-md:w-full text-xl md:text-3xl font-semibold text-white;
   }
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'px-4' for horizontal padding on mobile.
+   * 'md:px-8' on tablets, 'lg:px-12' on larger screens for better spacing. (Corrected mx-15).
+  */
   .main-section {
-    @apply flex flex-col items-center gap-8 pt-12 mx-15 pb-5;
+    @apply flex flex-col items-center gap-8 pt-8 md:pt-12 px-4 md:px-8 lg:px-12 pb-5;
   }
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'gap-4' on mobile.
+   * 'md:gap-8' on tablets and up. Fully responsive.
+  */
   .page-heading {
-    @apply flex flex-col items-center gap-8 max-w-4xl text-center;
+    @apply flex flex-col items-center gap-4 md:gap-8 max-w-4xl text-center;
   }
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'flex-col' (stacked) on mobile and tablets.
+   * 'lg:flex-row' (side-by-side) on large screens. Correctly mobile-first.
+  */
   .resumes-section {
-    @apply flex flex-wrap max-lg:flex-col gap-6 items-start  w-full max-w-[1850px] justify-evenly;
+    @apply flex flex-col lg:flex-row flex-wrap gap-6 items-start w-full max-w-[1850px] justify-evenly;
   }
 
-  .resume-card {
-    @apply flex flex-col gap-8 h-[560px] w-full lg:w-[450px] xl:w-[490px] bg-white rounded-2xl p-4;
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'w-full' on mobile and tablets.
+   * Specific widths for 'lg' and 'xl' screens. Fully responsive.
+  */
+.resume-card {
+    /* --- EDIT THESE VALUES to change the size --- */
+    @apply flex flex-col gap-4 min-h-[500px] w-full lg:w-[400px] xl:w-[440px] bg-white rounded-2xl p-2;
   }
 
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'flex-col' on mobile.
+   * 'sm:flex-row' on small screens and up. Correctly mobile-first.
+  */
   .resume-card-header {
-    @apply flex flex-row gap-2 justify-between min-h-[110px] max-sm:flex-col items-center max-md:justify-center max-md:items-center;
+    @apply flex flex-col sm:flex-row gap-2 justify-between min-h-[110px] items-center;
   }
 
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'w-full' on mobile and tablets.
+   * 'lg:w-1/2' on large screens. Correctly mobile-first.
+  */
   .feedback-section {
-    @apply flex flex-col gap-8 w-1/2 px-8 max-lg:w-full py-6;
+    @apply flex flex-col gap-8 w-full lg:w-1/2 px-4 md:px-8 py-6;
   }
 
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'px-4' on mobile.
+   * 'md:px-10' on larger screens. Fully responsive.
+  */
   .navbar {
-        /* CHANGED: Increased max-w for a wider navbar, kept p-4 for moderate height */
-        @apply flex flex-row justify-between items-center bg-white rounded-full p-4 w-full px-10 max-w-screen-xl mx-auto shadow-xl;
-    }
+    @apply flex flex-row justify-between items-center bg-white/80 backdrop-blur-md rounded-full p-4 w-full px-4 md:px-10 max-w-screen-xl mx-auto shadow-xl;
+  }
 
   .score-badge {
     @apply flex flex-row items-center justify-center py-1 px-2 gap-4 rounded-[96px];
@@ -113,8 +179,13 @@ form {
     @apply flex flex-col gap-2 w-full items-start;
   }
 
+  /*
+   * --- RESPONSIVE REFINEMENT ---
+   * 'p-4' on mobile.
+   * 'md:p-8' on tablets and up. Fully responsive.
+  */
   .uplader-drag-area {
-    @apply relative p-8 text-center transition-all duration-700 cursor-pointer bg-white rounded-2xl min-h-[208px];
+    @apply relative p-4 md:p-8 text-center transition-all duration-700 cursor-pointer bg-white rounded-2xl min-h-[208px];
   }
   .uploader-selected-file {
     @apply flex items-center justify-between p-3 bg-gray-50 rounded-2xl;
@@ -153,5 +224,14 @@ form {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }

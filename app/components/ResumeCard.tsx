@@ -3,6 +3,19 @@ import ScoreCircle from "~/components/ScoreCircle";
 import { useEffect, useState } from "react";
 import { usePuterStore } from "~/lib/puter";
 
+interface Resume {
+  id: string;
+  companyName: string;
+  jobTitle: string;
+  imagePath: string;
+  feedback: {
+    overallScore: number;
+    updatedAt: string;
+  };
+}
+
+
+
 const ResumeCard = ({ resume: { id, companyName, jobTitle, feedback, imagePath } }: { resume: Resume }) => {
   const { fs } = usePuterStore();
   const [resumeUrl, setResumeUrl] = useState("");
@@ -50,6 +63,8 @@ const ResumeCard = ({ resume: { id, companyName, jobTitle, feedback, imagePath }
         </p>
       )}
     </Link>
+
+    
   );
 };
 

@@ -1,3 +1,7 @@
+import type { Feedback } from "types";
+
+
+
 export const resumes: Resume[] = [
     {
         id: "1",

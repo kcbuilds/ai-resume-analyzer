@@ -1,169 +1,245 @@
-import {type FormEvent, useState} from 'react'
-import Navbar from "~/components/Navbar";
-import FileUploader from "~/components/FileUploader";
-import {usePuterStore} from "~/lib/puter";
-import {useNavigate} from "react-router";
-import {convertPdfToImage} from "~/lib/pdf2img";
-import {generateUUID} from "~/lib/utils";
-import {prepareInstructions} from "../../constants";
+import { type FormEvent, useState, useEffect } from 'react';
+import Navbar from "../components/Navbar";
+import FileUploader from "../components/FileUploader";
+import { usePuterStore } from "../lib/puter";
+import { useNavigate, useLocation } from "react-router";
+import { convertPdfToImage } from "../lib/pdf2img";
+import { generateUUID } from "../lib/utils";
+import { prepareInstructions } from "../../constants";
+
+
+
 
 const Upload = () => {
-    const { auth, isLoading, fs, ai, kv } = usePuterStore();
+    const { fs, ai, kv } = usePuterStore();
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const [companyName, setCompanyName] = useState('');
+    const [jobTitle, setJobTitle] = useState('');
+    const [jobDescription, setJobDescription] = useState('');
+
     const [isProcessing, setIsProcessing] = useState(false);
     const [statusText, setStatusText] = useState('');
     const [file, setFile] = useState<File | null>(null);
 
-    // Clear form handler
+    // Separate states for different types of errors for a cleaner UI
+    const [formError, setFormError] = useState<string | null>(null);
+    const [apiError, setApiError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        setCompanyName(params.get('company-name') || '');
+        setJobTitle(params.get('job-title') || '');
+        setJobDescription(params.get('job-description') || '');
+    }, [location.search]);
+
     const handleClearForm = () => {
         setStatusText('');
         setFile(null);
-        const form = document.getElementById('upload-form') as HTMLFormElement | null;
-        if (form) {
-            form.reset();
-        }
+        setCompanyName('');
+        setJobTitle('');
+        setJobDescription('');
+        setFormError(null);
+        setApiError(null);
     }
 
     const handleFileSelect = (file: File | null) => {
-        setFile(file)
+        setFile(file);
+        if (file) {
+            setFormError(null);
+        }
     }
 
-    const handleAnalyze = async ({ companyName, jobTitle, jobDescription, file }: { companyName: string, jobTitle: string, jobDescription: string, file: File  }) => {
+    const handleAnalyze = async ({ companyName, jobTitle, jobDescription, file }: { companyName: string, jobTitle: string, jobDescription: string, file: File }) => {
         setIsProcessing(true);
+        setApiError(null); // Clear previous API errors on a new attempt
         setStatusText('Uploading your resume...');
-        const uploadedFile = await fs.upload([file]);
-        if (!uploadedFile) {
+
+        try {
+            const uploadedFile = await fs.upload([file]);
+            if (!uploadedFile) throw new Error('Resume upload failed. Please try again.');
+
+            setStatusText('Preparing your resume for analysis...');
+            const imageFile = await convertPdfToImage(file);
+            if (!imageFile.file) throw new Error(imageFile.error || 'Failed to process PDF.');
+
+            setStatusText('Uploading resume preview...');
+            const uploadedImage = await fs.upload([imageFile.file]);
+            if (!uploadedImage) throw new Error('Image upload failed. Please try again.');
+
+            setStatusText('Saving your information...');
+            const uuid = generateUUID();
+            const data = {
+                id: uuid,
+                resumePath: uploadedFile.path,
+                imagePath: uploadedImage.path,
+                companyName,
+                jobTitle,
+                jobDescription,
+                feedback: '',
+            };
+            await kv.set(`resume:${uuid}`, JSON.stringify(data));
+
+            setStatusText('AI is analyzing your resume...');
+            const feedback = await ai.feedback(
+                uploadedFile.path,
+                prepareInstructions({ jobTitle, jobDescription, })
+            );
+            if (!feedback) throw new Error('Analysis failed. The AI could not provide feedback.');
+
+            const feedbackText = typeof feedback.message.content === 'string'
+                ? feedback.message.content
+                : feedback.message.content[0]?.text || '';
+
+            data.feedback = feedbackText;
+            await kv.set(`resume:${uuid}`, JSON.stringify(data));
+
+            setStatusText('Analysis complete! Redirecting...');
+            navigate(`/resume/${uuid}`);
+
+         }  catch (error) {
+            // Log the full, structured error object to the console for internal debugging
+            console.error("Analysis process failed with detailed error:", error);
+
+            let errorMessage = "An unknown error occurred.";
+
+            // New: Check for common properties in service errors or standard Error objects
+            if (error instanceof Error) {
+                // For standard JavaScript Errors (including those thrown explicitly)
+                errorMessage = error.message;
+            } else if (typeof error === 'object' && error !== null) {
+                // Try to extract a message from service objects (e.g., Puter-specific error format)
+                const serviceError = (error as any).error || error;
+                if (typeof serviceError === 'string') {
+                    errorMessage = serviceError;
+                } else if (serviceError.message) {
+                    errorMessage = serviceError.message;
+                } else if (serviceError.detail) {
+                    errorMessage = serviceError.detail; // Common in API responses
+                }
+            }
+            
+            // Set a user-friendly error message incorporating the details
+            // Truncate long messages to prevent UI overflow.
+            const userFacingError = errorMessage.length > 150 
+                ? `${errorMessage.substring(0, 150)}...` 
+                : errorMessage;
+                
+            setApiError(`Oops! Something went wrong. Please try again. (Details: ${userFacingError})`);
+            setStatusText(''); // Clear progress text
+        } finally {
             setIsProcessing(false);
-            setStatusText('Resume upload failed. Please try again.');
-            return;
         }
-
-        setStatusText('Converting your resume to an image...');
-        const imageFile = await convertPdfToImage(file);
-        if (!imageFile.file) {
-            setIsProcessing(false);
-            setStatusText(imageFile.error ? `PDF conversion error: ${imageFile.error}` : 'Failed to convert PDF to image. Please upload a valid PDF.');
-            return;
-        }
-
-        setStatusText('Uploading resume preview image...');
-        const uploadedImage = await fs.upload([imageFile.file]);
-        if (!uploadedImage) {
-            setIsProcessing(false);
-            setStatusText('Image upload failed. Please try again.');
-            return;
-        }
-
-        setStatusText('Saving your data...');
-        const uuid = generateUUID();
-        const data = {
-            id: uuid,
-            resumePath: uploadedFile.path,
-            imagePath: uploadedImage.path,
-            companyName,
-            jobTitle,
-            jobDescription,
-            feedback: '',
-        };
-        await kv.set(`resume:${uuid}`, JSON.stringify(data));
-
-        setStatusText('Analyzing your resume...');
-        const feedback = await ai.feedback(
-            uploadedFile.path,
-            prepareInstructions({ jobTitle, jobDescription, })
-        );
-        if (!feedback) {
-            setIsProcessing(false);
-            setStatusText('Analysis failed. Please try again later.');
-            return;
-        }
-
-        const feedbackText = typeof feedback.message.content === 'string'
-            ? feedback.message.content
-            : feedback.message.content[0]?.text || '';
-
-        data.feedback = feedbackText;
-        await kv.set(`resume:${uuid}`, JSON.stringify(data));
-        setStatusText('Analysis complete! Redirecting to your dashboard...');
-        setIsProcessing(false);
-        navigate(`/resume/${uuid}`);
     }
-
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const form = e.currentTarget.closest('form');
-        if (!form) {
-            setStatusText('Form not found. Please refresh and try again.');
-            return;
-        }
-        const formData = new FormData(form);
+        setFormError(null); // Clear previous errors
 
-        const companyName = formData.get('company-name')?.toString().trim();
-        const jobTitle = formData.get('job-title')?.toString().trim();
-        const jobDescription = formData.get('job-description')?.toString().trim();
-
-        
         if (!file) {
-            alert('Please upload your resume.');
+            setFormError('Please upload your resume before analyzing.');
             return;
         }
 
-        setStatusText('Submitting your resume for analysis...');
-        handleAnalyze( { companyName: companyName || '', jobTitle: jobTitle || '', jobDescription: jobDescription || '', file } );
+                handleAnalyze({ companyName, jobTitle, jobDescription, file });
+
     }
 
     return (
-       <main className="relative w-full min-h-screen bg-no-repeat bg-center bg-cover" 
-      style={{ backgroundImage: "url('/images/bg.svg')" }}>
+        <main className="relative w-full min-h-screen bg-no-repeat bg-center bg-cover"
+            style={{ backgroundImage: "url('/images/bg-main.svg')" }}>
             <Navbar />
 
-            <section className="main-section">
-                <div className="page-heading py-16">
+            <section className="main-section px-4 sm:px-6 lg:px-8">
+                <div className="page-heading py-8 md:py-12 w-full max-w-4xl">
                     <h1>Smart feedback for your dream job</h1>
+
                     {isProcessing ? (
-                        <>
-                            <h2>{statusText}</h2>
-                            <img src="/images/resume-scan.gif" className="w-xl" />
-                        </>
+                        <div className="text-center mt-6">
+                            <h2 className="text-indigo-600 text-lg flex items-center justify-center break-words">
+                                {statusText}
+                            </h2>
+                            <img src="/images/resume-scan.gif" className="w-1xl max-w-md mx-auto mt-2 bg-transparent" alt="Processing resume..." />
+                        </div>
                     ) : (
-                        <h2>Drop your resume for an ATS score and improvement tips</h2>
-                    )}
-                    {!isProcessing && (
-                        <form id="upload-form" onSubmit={handleSubmit} className="flex flex-col gap-4 mt-8">
-                            <div className="form-div">
-                                <label htmlFor="company-name">Company Name</label>
-                                <input type="text" name="company-name" className='border-1' placeholder="eg. Google" id="company-name" />
-                            </div>
-                            <div className="form-div">
-                                <label htmlFor="job-title">Job Title</label>
-                                <input type="text" name="job-title" className='border-1' placeholder="eg. Software Engineer" id="job-title" />
-                            </div>
-                            <div className="form-div">
-                                <label htmlFor="job-description">Job Description</label>
-                                <textarea rows={5} name="job-description" className='border-1' placeholder="eg. Responsible for performing various duties and tasks as assigned to support department operations." id="job-description" />
-                            </div>
+                        <>
+                            <h2>Drop your resume for an ATS score and improvement tips</h2>
 
-                            <div className="form-div ">
-                                <label htmlFor="uploader">Upload Resume</label>
-                                <div className='border-1 flex w-full rounded-xl bg-white'>
-                                    <FileUploader file={file} onFileSelect={handleFileSelect} />
+                            {apiError && (
+                                <div className="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 my-6 rounded-r-lg" role="alert">
+                                    <p className="font-bold">Analysis Failed</p>
+                                    <p>{apiError}</p>
                                 </div>
-                            
-                            </div>
+                            )}
 
-                            <div className="flex w-full gap-3">
-                                <button className="primary-button w-full" type="submit">
-                                    Analyze Resume
-                                </button>
-                                <button className="bg-red-600 text-white px-3 py-4 rounded-4xl font-semibold hover:bg-red-700 transition w-1/6" type="button"  onClick={handleClearForm}>
-                                    Clear Form
-                                </button>
-                            </div>
-                        </form>
+                            <form id="upload-form" onSubmit={handleSubmit} className="flex flex-col gap-4 mt-8 w-full ">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:w-full">
+                                    <div className="form-div">
+                                        <label htmlFor="company-name" className='font-semibold'>Company Name</label>
+                                        <input
+                                            type="text"
+                                            name="company-name"
+                                            id="company-name"
+                                            placeholder="eg. Google"
+                                            value={companyName}
+                                            onChange={(e) => setCompanyName(e.target.value)}
+                                            className="w-full border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+                                        />
+                                    </div>
+                                    <div className="form-div">
+                                        <label htmlFor="job-title" className='font-semibold'>Job Title</label>
+                                        <input
+                                            type="text"
+                                            name="job-title"
+                                            id="job-title"
+                                            placeholder="eg. Software Engineer"
+                                            value={jobTitle}
+                                            onChange={(e) => setJobTitle(e.target.value)}
+                                            className="w-full border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="form-div">
+                                    <label htmlFor="job-description" className='font-semibold'>Job Description</label>
+                                    <textarea
+                                        rows={5}
+                                        name="job-description"
+                                        id="job-description"
+                                        placeholder="Paste the job description here..."
+                                        value={jobDescription}
+                                        onChange={(e) => setJobDescription(e.target.value)}
+                                        className="w-full border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+
+                                    />
+                                </div>
+
+                                <div className="form-div">
+                                    <label htmlFor="uploader" className='font-semibold'>Upload Resume (PDF only)</label>
+                                    <div className="w-full border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent">                                       <FileUploader file={file} onFileSelect={handleFileSelect} />
+                                    {formError && (
+                                        <p className="text-red-500 text-sm mt-2">{formError}</p>
+                                    )}
+
+                                    </div>
+                                   
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row-reverse w-full gap-3 mt-4">
+                                    <button className="primary-button w-full sm:w-auto" type="submit">
+                                        Analyze Resume
+                                    </button>
+                                    <button className="secondary-button bg-gray-600 hover:bg-gray-700 w-full sm:w-auto" type="button" onClick={handleClearForm}>
+                                        Clear Form
+                                    </button>
+                                </div>
+                            </form>
+                        </>
                     )}
                 </div>
             </section>
         </main>
     )
 }
-export default Upload
+export default Upload;
