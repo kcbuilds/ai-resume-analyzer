@@ -10,12 +10,12 @@ import { XMarkIcon, ComputerDesktopIcon, DocumentArrowDownIcon } from "@heroicon
 // Assuming these types are defined elsewhere, e.g., in a types.ts file
 interface Resume {
     id: string;
-    resumePath: string; // Add this
-    imagePath: string;  // Add this
-    companyName: string; // Add this
-    jobTitle: string; // Add this
-    jobDescription: string; // Add this
-    feedback: string; // Add this
+    resumePath: string; 
+    imagePath: string;  
+    companyName: string;
+    jobTitle: string; 
+    jobDescription: string;
+    feedback: string; 
 }
 
 interface KVItem {
@@ -57,13 +57,13 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                     <div className="mx-auto w-18 h-18 border-2 border-amber-500 rounded-full flex items-center justify-center mb-3 p-2 shadow-inner">
                         <img 
                             src="/icons/icon.png" 
-                            alt="RESUMIND Extension Icon" 
+                            alt="RESUALIGN Extension Icon" 
                             className="w-full h-full object-contain rounded-full" 
                         />
                     </div>
                     {/* Adjusted text size to ensure readability on smaller max-w-md screens */}
                     <h2 className="text-xl md:text-3xl font-bold text-gray-900 mt-2">
-                        RESUMIND EXTENSION
+                        RESUALIGN EXTENSION
                     </h2>
                     <p className="text-gray-500 text-sm mt-1">
                         Enhance your application tracking right from your browser!
@@ -92,7 +92,7 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                             <li>Open your browser's <span className="font-medium">Extensions page</span>.</li>
                             <li>Enable <span className="font-medium">Developer mode</span>.</li>
                             <li>Click <span className="font-medium">"Load unpacked"</span> and select the folder.</li>
-                            <li>Pin the RESUMIND icon and start tracking!</li>
+                            <li>Pin the RESUALIGN icon and start tracking!</li>
                         </ol>
                     </div>
                 </div>
@@ -203,7 +203,7 @@ export default function Home() {
                     )}
 
                     {!loadingResumes && resumes.length > 0 && (
-                        <div className="resumes-section">
+                        <div className="resumes-section grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-6 p-4">
                             {resumesToDisplay.map((resume) => (
                                 <ResumeCard
                                     key={resume.id}

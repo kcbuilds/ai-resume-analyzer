@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Resumind AI Resume Analyzer",
+  "name": "ResuAlign AI Resume Analyzer",
   "description": "Analyze resumes using AI directly from your browser",
   "version": "1.0",
   "action": {
     "default_icon": "icons/icon.png",
-    "default_title": "Open Resumind Analyzer"
+    "default_title": "Open ResuAlign Analyzer"
   },
   "icons": {
     "16": "icons/icon.png",

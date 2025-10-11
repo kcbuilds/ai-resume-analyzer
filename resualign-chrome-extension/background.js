@@ -13,6 +13,6 @@ chrome.action.onClicked.addListener(async (tab) => {
     try {
         await chrome.sidePanel.open({ tabId: tab.id });
     } catch (error) {
-        console.error("Resumind: Failed to open side panel:", error);
+        console.error("ResuAlign: Failed to open side panel:", error);
     }
 });

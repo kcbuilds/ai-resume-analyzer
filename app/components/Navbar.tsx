@@ -37,12 +37,12 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                     <div className="mx-auto w-16 h-16 border-2 border-amber-600 rounded-full flex items-center justify-center mb-3 p-2 shadow-inner">
                         <img 
                             src="/icons/icon.png" 
-                            alt="RESUMIND Extension Icon" 
+                            alt="RESUALIGN Extension Icon" 
                             className="w-full h-full object-contain rounded-full" 
                         />
                     </div>
                     <h2 className="text-xl md:text-3xl font-bold text-gray-900 mt-2">
-                        RESUMIND EXTENSION
+                        RESUALIGN EXTENSION
                     </h2>
                     <p className="text-gray-500 text-sm mt-1">
                         Enhance your application tracking right from your browser!
@@ -71,7 +71,7 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                             <li>Open your browser's <span className="font-medium">Extensions page</span>.</li>
                             <li>Enable <span className="font-medium">Developer mode</span>.</li>
                             <li>Click <span className="font-medium">"Load unpacked"</span> and select the folder.</li>
-                            <li>Pin the RESUMIND icon and start tracking!</li>
+                            <li>Pin the RESUALIGN icon and start tracking!</li>
                         </ol>
                     </div>
                 </div>
@@ -110,7 +110,7 @@ const Navbar = () => {
                 {/* 1. Logo (Left Side) */}
                 <div className="flex-shrink-0">
                     <Link to="/" className="text-xl sm:text-2xl font-bold text-gradient">
-                        RESUMIND
+                        RESUALIGN
                     </Link>
                 </div>
 

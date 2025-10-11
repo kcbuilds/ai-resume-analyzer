@@ -16,7 +16,7 @@ interface Feedback {
 }
 
 export const meta = () => [
-    { title: "Resumind | Review" },
+    { title: "RESUALIGN | Review" },
     { name: "description", content: "Detailed overview of your resume" },
 ];
 

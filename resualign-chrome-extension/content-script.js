@@ -1,7 +1,7 @@
 // content-script.js
 
 // 1. Define the container globally so the message listener can access it.
-const SIDEBAR_ID = 'resumind-sidebar-container';
+const SIDEBAR_ID = 'resumalign-sidebar-container';
 const sidebarContainer = document.createElement('div');
 sidebarContainer.id = SIDEBAR_ID;
 
