@@ -7,7 +7,10 @@ import { convertPdfToImage } from "../lib/pdf2img";
 import { generateUUID } from "../lib/utils";
 import { prepareInstructions } from "../../constants";
 
-
+export const meta = () => ([
+  { title: "ResuAlign | Upload" },
+  { name: "description", content: "Upload your resume to start the analysis. Get an instant score, personalized feedback, and optimization tips from our AI." },
+]);
 
 
 const Upload = () => {

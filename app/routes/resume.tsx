@@ -5,6 +5,12 @@ import Summary from "~/components/Summary";
 import ATS from "~/components/ATS";
 import Details from "~/components/Details";
 
+
+export const meta = () => ([
+  { title: "ResuAlign | Feedback" },
+  { name: "description", content: "View your AI resume feedback and score. Get detailed, section-by-section improvements to optimize your resume for any job application." },
+]);
+
 interface ATSFeedback {
     score: number;
     tips: string[];
@@ -15,10 +21,7 @@ interface Feedback {
     // Add any other feedback properties here
 }
 
-export const meta = () => [
-    { title: "RESUALIGN | Review" },
-    { name: "description", content: "Detailed overview of your resume" },
-];
+
 
 const Resume = () => {
     const { auth, isLoading, fs, kv } = usePuterStore();

@@ -3,8 +3,8 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router"; 
 
 export const meta = () => ([
-  { title: "RESUALIGN | Auth" },
-  { name: "description", content: "Log into your account" },
+  { title: "ResuAlign | Auth" },
+  { name: "description", content: "Access your ResuAlign account to analyze and improve your resume instantly with powerful AI tools." },
 ]);
 
 

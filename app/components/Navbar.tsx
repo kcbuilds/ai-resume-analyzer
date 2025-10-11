@@ -37,12 +37,12 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                     <div className="mx-auto w-16 h-16 border-2 border-amber-600 rounded-full flex items-center justify-center mb-3 p-2 shadow-inner">
                         <img 
                             src="/icons/icon.png" 
-                            alt="RESUALIGN Extension Icon" 
+                            alt="ResuAlign Extension Icon" 
                             className="w-full h-full object-contain rounded-full" 
                         />
                     </div>
                     <h2 className="text-xl md:text-3xl font-bold text-gray-900 mt-2">
-                        RESUALIGN EXTENSION
+                        ResuAlign
                     </h2>
                     <p className="text-gray-500 text-sm mt-1">
                         Enhance your application tracking right from your browser!
@@ -71,7 +71,7 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                             <li>Open your browser's <span className="font-medium">Extensions page</span>.</li>
                             <li>Enable <span className="font-medium">Developer mode</span>.</li>
                             <li>Click <span className="font-medium">"Load unpacked"</span> and select the folder.</li>
-                            <li>Pin the RESUALIGN icon and start tracking!</li>
+                            <li>Pin the ResuAlign icon and start tracking!</li>
                         </ol>
                     </div>
                 </div>
@@ -79,9 +79,8 @@ const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                 {/* Download Link */}
                 <div className="mt-8 text-center">
     <a
-        href="/resumind-chrome-extension.zip" 
-        download="resumind-chrome-extension.zip" // Add the 'download' attribute
-        // Remove target="_blank" and rel="noopener noreferrer"
+        href="/resualign-chrome-extension.zip" 
+        download="resualign-chrome-extension.zip" 
         className="primary-button inline-flex items-center justify-center text-base font-semibold px-4 py-2 transition"
     >
         <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
