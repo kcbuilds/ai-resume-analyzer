@@ -33,17 +33,22 @@ const ResumeCard = ({ resume: { id, companyName, jobTitle, feedback, imagePath }
   }, [imagePath]);
 
   return (
-    <Link to={`/resume/${id}`} className="resume-card animate-in fade-in duration-1000">
-      <div className="resume-card-header">
-        <div className="flex flex-col gap-2">
-          {companyName && <h2 className="!text-black font-bold break-words">{companyName}</h2>}
-          {jobTitle && <h3 className="text-lg break-words text-gray-500">{jobTitle}</h3>}
-          {!companyName && !jobTitle && <h2 className="!text-black font-bold">Resume</h2>}
-        </div>
-        <div className="flex-shrink-0">
-          <ScoreCircle score={feedback.overallScore} />
-        </div>
-      </div>
+     <Link to={`/resume/${id}`} className="resume-card animate-in fade-in duration-1000">
+     {/* Change 1: Ensure the header uses flex and aligns items */}
+     <div className="resume-card-header flex flex-row justify-between items-center p-4 ">
+         
+         {/* Change 2: Ensure the title wrapper is flexible (flex-grow) and has a minimum width of zero (min-w-0) */}
+         <div className="flex flex-col gap-2 flex-grow "> 
+             {companyName && <h2 className="!text-black font-bold break-words">{companyName}</h2>}
+             {jobTitle && <h3 className="text-lg break-words text-gray-500">{jobTitle}</h3>}
+             {!companyName && !jobTitle && <h2 className="!text-black font-bold">Resume</h2>}
+         </div>
+         
+         {/* Keep the score as non-shrinking */}
+         <div className="flex-shrink-0">
+             <ScoreCircle score={feedback.overallScore} />
+         </div>
+     </div>
 
       {resumeUrl && (
         <div className="gradient-border animate-in fade-in duration-1000">
@@ -51,7 +56,7 @@ const ResumeCard = ({ resume: { id, companyName, jobTitle, feedback, imagePath }
             <img
               src={resumeUrl}
               alt="resume"
-              className="w-full h-[350px] max-sm:h-[200px] object-cover object-top"
+              className="w-full h-[350px] max-sm:h-[300px] object-cover object-top"
             />
           </div>
         </div>

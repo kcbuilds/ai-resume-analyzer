@@ -176,8 +176,8 @@ const Upload = () => {
                             )}
 
                             <form id="upload-form" onSubmit={handleSubmit} className="flex flex-col gap-4 mt-8 w-full ">
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:w-full">
-                                    <div className="form-div">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
+                                    <div className="form-div w-full">
                                         <label htmlFor="company-name" className='font-semibold'>Company Name</label>
                                         <input
                                             type="text"
@@ -186,10 +186,10 @@ const Upload = () => {
                                             placeholder="eg. Google"
                                             value={companyName}
                                             onChange={(e) => setCompanyName(e.target.value)}
-                                            className="w-full border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+                                            className="sm:w-full border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
                                         />
                                     </div>
-                                    <div className="form-div">
+                                    <div className="form-div w-full">
                                         <label htmlFor="job-title" className='font-semibold'>Job Title</label>
                                         <input
                                             type="text"
