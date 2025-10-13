@@ -6,7 +6,6 @@ import { useNavigate, useLocation } from "react-router";
 import { convertPdfToImage } from "../lib/pdf2img";
 import { generateUUID } from "../lib/utils";
 import { prepareInstructions } from "../../constants";
-import  Link  from "react-router";
 
 
 
@@ -148,12 +147,7 @@ const extension = () => {
         <main className="relative w-full min-h-screen bg-no-repeat bg-center bg-cover"
             style={{ backgroundImage: "url('/images/bg-main.svg')" }}>
 
-          <Link 
-  to={`/resume/${newResumeId}`} 
-  state={{ from: '/extension' }} // 👈 This is the critical part
->
-
-</Link>
+        
 
             <section className="main-section px-4 sm:px-6 lg:px-8">
                 <div className="page-heading py-8 md:py-12 w-full max-w-4xl">
