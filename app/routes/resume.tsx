@@ -107,7 +107,7 @@ const Resume = () => {
 
             <div className="flex flex-row w-full max-lg:flex-col-reverse">
                 {/* Image Preview */}
-                <section className="feedback-section bg-[url('/images/bg-small.svg')] bg-cover lg:h-screen lg:sticky lg:top-0 flex items-center justify-center py-8">
+                <section className="feedback-section bg-[url('/images/bg-small.svg')] bg-cover lg:h-fit lg:sticky lg:top-0 flex items-center justify-center py-8">
                     {imageUrl && resumeUrl ? (
                         <div className="animate-in fade-in duration-1000 gradient-border w-full max-w-xl">
                             <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
