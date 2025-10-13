@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from "react-router";
 import { convertPdfToImage } from "../lib/pdf2img";
 import { generateUUID } from "../lib/utils";
 import { prepareInstructions } from "../../constants";
-import { Link } from "react-router";
+import  Link  from "react-router";
 
 
 
