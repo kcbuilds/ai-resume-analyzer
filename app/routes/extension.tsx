@@ -2,10 +2,12 @@ import { type FormEvent, useState, useEffect } from 'react';
 import Navbar from "../components/Navbar";
 import FileUploader from "../components/FileUploader";
 import { usePuterStore } from "../lib/puter";
-import { useNavigate, useLocation, Link } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { convertPdfToImage } from "../lib/pdf2img";
 import { generateUUID } from "../lib/utils";
 import { prepareInstructions } from "../../constants";
+import { Link } from "react-router";
+
 
 
 
