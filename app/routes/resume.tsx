@@ -30,8 +30,6 @@ const Resume = () => {
     const [resumeUrl, setResumeUrl] = useState<string>("");
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const navigate = useNavigate();
-    const location = useLocation();
-    const fromPath = location.state?.from;
 
 
     useEffect(() => {
@@ -40,13 +38,7 @@ const Resume = () => {
         }
     }, [isLoading, auth?.isAuthenticated, navigate, id]);
 
-  const handleBack = () => {
-    if (fromPath === '/extension') {
-        navigate('/extension');
-    } else {
-        navigate('/');
-    }
-};
+ 
 
     useEffect(() => {
         const loadResumeData = async () => {
@@ -110,12 +102,10 @@ const Resume = () => {
             style={{ backgroundImage: "url('/images/bg.jpg')" }}
         >
             <nav className="resume-nav p-4">
-                <button 
-        onClick={handleBack} 
-        className="flex items-center text-blue-600 hover:text-blue-800 mb-6"
-      >
-        &larr; Back 
-      </button>
+                 <Link to="/" className="back-button">
+                    <img src="/icons/back.svg" alt="logo" className="w-2.5 h-2.5" />
+                    <span className="text-gray-800 text-sm font-semibold">Back to Homepage</span>
+                </Link>
             </nav>
 
             <div className="flex flex-row w-full max-lg:flex-col-reverse">
