@@ -96,13 +96,6 @@ interface PuterStore {
     clearError: () => void;
 }
 
-const AI_MODELS_PRIORITY = [
-    "gpt-4o-mini",                     
-    "meta-llama/Meta-Llama-3.1-8B-Instruct", 
-    "gpt-3.5-turbo",                   
-    "claude-3-7-sonnet",               
-];
-
 const getPuter = (): typeof window.puter | null =>
     typeof window !== "undefined" && window.puter ? window.puter : null;
 
@@ -334,79 +327,31 @@ export const usePuterStore = create<PuterStore>((set, get) => {
         >;
     };
 
-   // Change the return type in the function signature: Promise<string | undefined>
-    const feedback = async (path: string, message: string): Promise<string | undefined> => {
+    const feedback = async (path: string, message: string) => {
         const puter = getPuter();
         if (!puter) {
             setError("Puter.js not available");
-            return undefined;
+            return;
         }
 
-        set({ isLoading: true, error: null });
-
-        // Standard Puter.js format for combined file and text input
-        const chatMessages: ChatMessage[] = [
-            {
-                role: "user",
-                content: [
-                    // Critical: The AI must be able to read this path
-                    { type: "file", puter_path: path } as ChatMessageContent,
-                    { type: "text", text: message } as ChatMessageContent,
-                ],
-            } as ChatMessage,
-        ];
-
-        for (const model of AI_MODELS_PRIORITY) {
-            try {
-                console.log(`Attempting AI chat with model: ${model}`);
-
-                const options: PuterChatOptions = { 
-                    model: model,
-                    max_tokens: 4096, // High token limit for complex JSON output
-                };
-
-                const response = (await puter.ai.chat(
-                    chatMessages, 
-                    null,       
-                    false,      
-                    options     
-                )) as AIResponse;
-
-                // Ensure content is a string and not empty
-                const content = typeof response?.message?.content === 'string' 
-                    ? response.message.content.trim() 
-                    : '';
-
-                if (content === '') {
-                     throw new Error('Model returned an empty response.');
-                }
-                
-                set({ isLoading: false });
-                return content; // <--- Return the raw JSON string
-                
-            } catch (err) {
-                const errorMessage = err instanceof Error ? err.message : String(err);
-                
-                if (
-                    errorMessage.toLowerCase().includes("usage-limited") || 
-                    errorMessage.toLowerCase().includes("rate limit") || 
-                    errorMessage.toLowerCase().includes("permission denied") ||
-                    errorMessage.includes("[object Object]") 
-                ) {
-                    console.warn(`Model ${model} failed (Usage, Permission, or Crash): ${errorMessage}. Falling back...`);
-                    continue; 
-                } else {
-                    console.error(`Unrecoverable, non-rate-limit error with model ${model}:`, err);
-                    setError(`AI Service Error (${model}): ${errorMessage}`);
-                    return undefined;
-                }
-            }
-        }
-
-        // Final Fail
-        const finalError = `All configured AI models failed to provide a valid response.`;
-        setError(finalError);
-        return undefined;
+        return puter.ai.chat(
+            [
+                {
+                    role: "user",
+                    content: [
+                        {
+                            type: "file",
+                            puter_path: path,
+                        },
+                        {
+                            type: "text",
+                            text: message,
+                        },
+                    ],
+                },
+            ],
+            { model: "claude-3-7-sonnet" }
+        ) as Promise<AIResponse | undefined>;
     };
 
     const img2txt = async (image: string | File | Blob, testMode?: boolean) => {
@@ -509,4 +454,3 @@ export const usePuterStore = create<PuterStore>((set, get) => {
         clearError: () => set({ error: null }),
     };
 });
-
