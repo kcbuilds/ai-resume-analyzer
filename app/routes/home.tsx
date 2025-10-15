@@ -29,7 +29,7 @@ interface KVItem {
 }
 
 // The limit for initial resume display
-const DISPLAY_LIMIT = 6;
+const DISPLAY_LIMIT = 3;
 
 // --- NEW COMPONENT: Extension Info Modal (Responsive Dual Size) ---
 const ExtensionModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) => {
