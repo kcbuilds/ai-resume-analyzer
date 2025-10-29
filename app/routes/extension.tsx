@@ -7,147 +7,141 @@ import { convertPdfToImage } from "../lib/pdf2img";
 import { generateUUID } from "../lib/utils";
 import { prepareInstructions } from "../../constants";
 
-export const meta = () => ([
-  { title: "ResuAlign | Upload" },
-  { name: "description", content: "Upload your resume to start the analysis. Get an instant score, personalized feedback, and optimization tips from our AI." },
-]);
 
 
-const Upload = () => {
-    const { fs, ai, kv } = usePuterStore();
-    const navigate = useNavigate();
-    const location = useLocation();
 
-    const [companyName, setCompanyName] = useState('');
-    const [jobTitle, setJobTitle] = useState('');
-    const [jobDescription, setJobDescription] = useState('');
 
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [statusText, setStatusText] = useState('');
-    const [file, setFile] = useState<File | null>(null);
+const extension = () => {
+    const { fs, ai, kv } = usePuterStore();
+    const navigate = useNavigate();
+    const location = useLocation();
 
-    // Separate states for different types of errors for a cleaner UI
-    const [formError, setFormError] = useState<string | null>(null);
-    const [apiError, setApiError] = useState<string | null>(null);
+    const [companyName, setCompanyName] = useState('');
+    const [jobTitle, setJobTitle] = useState('');
+    const [jobDescription, setJobDescription] = useState('');
 
-    useEffect(() => {
-        const params = new URLSearchParams(location.search);
-        setCompanyName(params.get('company-name') || '');
-        setJobTitle(params.get('job-title') || '');
-        setJobDescription(params.get('job-description') || '');
-    }, [location.search]);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [statusText, setStatusText] = useState('');
+    const [file, setFile] = useState<File | null>(null);
 
-    const handleClearForm = () => {
-        setStatusText('');
-        setFile(null);
-        setCompanyName('');
-        setJobTitle('');
-        setJobDescription('');
-        setFormError(null);
-        setApiError(null);
-    }
+    // Separate states for different types of errors for a cleaner UI
+    const [formError, setFormError] = useState<string | null>(null);
+    const [apiError, setApiError] = useState<string | null>(null);
 
-    const handleFileSelect = (file: File | null) => {
-        setFile(file);
-        if (file) {
-            setFormError(null);
-        }
-    }
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        setCompanyName(params.get('company-name') || '');
+        setJobTitle(params.get('job-title') || '');
+        setJobDescription(params.get('job-description') || '');
+    }, [location.search]);
 
-    const handleAnalyze = async ({ companyName, jobTitle, jobDescription, file }: { companyName: string, jobTitle: string, jobDescription: string, file: File }) => {
-        setIsProcessing(true);
-        setApiError(null); // Clear previous API errors on a new attempt
-        setStatusText('Uploading your resume...');
+    const handleClearForm = () => {
+        setStatusText('');
+        setFile(null);
+        setCompanyName('');
+        setJobTitle('');
+        setJobDescription('');
+        setFormError(null);
+        setApiError(null);
+    }
 
-        try {
-            const uploadedFile = await fs.upload([file]);
-            if (!uploadedFile) throw new Error('Resume upload failed. Please try again.');
+    const handleFileSelect = (file: File | null) => {
+        setFile(file);
+        if (file) {
+            setFormError(null);
+        }
+    }
 
-            setStatusText('Preparing your resume for analysis...');
-            const imageFile = await convertPdfToImage(file);
-            if (!imageFile.file) throw new Error(imageFile.error || 'Failed to process PDF.');
+    const handleAnalyze = async ({ companyName, jobTitle, jobDescription, file }: { companyName: string, jobTitle: string, jobDescription: string, file: File }) => {
+        setIsProcessing(true);
+        setApiError(null); // Clear previous API errors on a new attempt
+        setStatusText('Uploading your resume...');
 
-            setStatusText('Uploading resume preview...');
-            const uploadedImage = await fs.upload([imageFile.file]);
-            if (!uploadedImage) throw new Error('Image upload failed. Please try again.');
+        try {
+            const uploadedFile = await fs.upload([file]);
+            if (!uploadedFile) throw new Error('Resume upload failed. Please try again.');
 
-            setStatusText('Saving your information...');
-            const uuid = generateUUID();
-            const data = {
-                id: uuid,
-                resumePath: uploadedFile.path,
-                imagePath: uploadedImage.path,
-                companyName,
-                jobTitle,
-                jobDescription,
-                feedback: '',
-            };
-            await kv.set(`resume:${uuid}`, JSON.stringify(data));
+            setStatusText('Preparing your resume for analysis...');
+            const imageFile = await convertPdfToImage(file);
+            if (!imageFile.file) throw new Error(imageFile.error || 'Failed to process PDF.');
 
-            setStatusText('AI is analyzing your resume...');
-            const feedback = await ai.feedback(
-                uploadedFile.path,
-                prepareInstructions({ jobTitle, jobDescription, })
-            );
-            if (!feedback) throw new Error('Analysis failed. The AI could not provide feedback.');
+            setStatusText('Uploading resume preview...');
+            const uploadedImage = await fs.upload([imageFile.file]);
+            if (!uploadedImage) throw new Error('Image upload failed. Please try again.');
 
-            const feedbackText = typeof feedback.message.content === 'string'
-                ? feedback.message.content
-                : feedback.message.content[0]?.text || '';
+            setStatusText('Saving your information...');
+            const uuid = generateUUID();
+            const data = {
+                id: uuid,
+                resumePath: uploadedFile.path,
+                imagePath: uploadedImage.path,
+                companyName,
+                jobTitle,
+                jobDescription,
+                feedback: '',
+            };
+            await kv.set(`resume:${uuid}`, JSON.stringify(data));
 
-            data.feedback = feedbackText;
-            await kv.set(`resume:${uuid}`, JSON.stringify(data));
+            setStatusText('AI is analyzing your resume...');
+            const feedback = await ai.feedback(
+                uploadedFile.path,
+                prepareInstructions({ jobTitle, jobDescription, })
+            );
+            if (!feedback) throw new Error('Analysis failed. The AI could not provide feedback.');
 
-            setStatusText('Analysis complete! Redirecting...');
-            navigate(`/resume/${uuid}`);
+            const feedbackText = typeof feedback.message.content === 'string'
+                ? feedback.message.content
+                : feedback.message.content[0]?.text || '';
 
-         }  catch (error) {
-            // Log the full, structured error object to the console for internal debugging
-            console.error("Analysis process failed with detailed error:", error);
+            data.feedback = feedbackText;
+            await kv.set(`resume:${uuid}`, JSON.stringify(data));
 
-            let errorMessage = "An unknown error occurred.";
+            setStatusText('Analysis complete! Redirecting...');
+            navigate(`/resume/${uuid}`);
 
-            // New: Check for common properties in service errors or standard Error objects
-            if (error instanceof Error) {
-                // For standard JavaScript Errors (including those thrown explicitly)
-                errorMessage = error.message;
-            } else if (typeof error === 'object' && error !== null) {
-                // Try to extract a message from service objects (e.g., Puter-specific error format)
-                const serviceError = (error as any).error || error;
-                if (typeof serviceError === 'string') {
-                    errorMessage = serviceError;
-                } else if (serviceError.message) {
-                    errorMessage = serviceError.message;
-                } else if (serviceError.detail) {
-                    errorMessage = serviceError.detail; // Common in API responses
-                }
-            }
-            
-            // Set a user-friendly error message incorporating the details
-            // Truncate long messages to prevent UI overflow.
-            const userFacingError = errorMessage.length > 150 
-                ? `${errorMessage.substring(0, 150)}...` 
-                : errorMessage;
-                
-            setApiError(`Oops! Something went wrong. Please try again. (Details: ${userFacingError})`);
-            setStatusText(''); // Clear progress text
-        } finally {
-            setIsProcessing(false);
-        }
-    }
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setFormError(null); // Clear previous errors
+         } catch (error) {
+            // Log the full, structured error object to the console for internal debugging
+            console.error("Analysis process failed with detailed error:", error);
 
-        if (!file) {
-            setFormError('Please upload your resume before analyzing.');
-            return;
-        }
+            let errorMessage = "An unknown error occurred.";
 
-                handleAnalyze({ companyName, jobTitle, jobDescription, file });
+            // 1. Handle structured service errors (e.g., from Puter Store services)
+            if (error && typeof error === 'object' && 'error' in error) {
+                // Assuming service error details are within a nested 'error' property
+                const serviceError = (error as any).error;
+                
+                if (typeof serviceError === 'string') {
+                    errorMessage = serviceError;
+                } else if (serviceError && serviceError.message) {
+                    errorMessage = serviceError.message;
+                } else {
+                    errorMessage = `Service operation failed. (Details: ${JSON.stringify(error)})`;
+                }
+            } 
+            // 2. Handle standard JavaScript Error objects (e.g., those thrown by 'throw new Error(...)')
+            else if (error instanceof Error) {
+                errorMessage = error.message;
+            }
 
-    }
+            // Set a user-friendly error message incorporating the details
+            setApiError(`Oops! Something went wrong. Please try again. (Details: ${errorMessage})`);
+            setStatusText(''); // Clear progress text
+        } finally {
+            setIsProcessing(false);
+        }
+    }
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setFormError(null); // Clear previous errors
 
+        if (!file) {
+            setFormError('Please upload your resume before analyzing.');
+            return;
+        }
+
+                handleAnalyze({ companyName, jobTitle, jobDescription, file });
+
+    }
 
 
 
